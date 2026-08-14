@@ -19,6 +19,9 @@ Desktop.ini
 # Local code intelligence indexes
 .codegraph/
 
+# Claude Code local pointer
+CLAUDE.md
+
 # Keep public-safe fake examples and sample output in this repo.
 !enterprise-healthcare-systems/**/examples/**/*.csv
 !enterprise-healthcare-systems/**/examples/**/*.json
