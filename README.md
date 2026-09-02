@@ -18,7 +18,9 @@ Everything here is MIT licensed. The scripts are meant to be useful skeletons fo
 
 ## Start Here
 
-For the full GitHub map, including Ledger and the other public repos worth looking at, use my [Portfolio Map](https://github.com/benthompsondev/benthompsondev/blob/main/docs/portfolio-map.md).
+For the full GitHub map, including [SignalSpace Finance](https://github.com/benthompsondev/ledger-local-finance), [CloakScan](https://github.com/benthompsondev/cloakscan), [UsageLoop](https://github.com/benthompsondev/usageloop), and the other public repos worth looking at, use my [Portfolio Map](https://github.com/benthompsondev/benthompsondev/blob/main/docs/portfolio-map.md) or [benthompsondev.github.io](https://benthompsondev.github.io/).
+
+If you are reviewing the sanitized code here and wondering how it was cleaned, [CloakScan](https://github.com/benthompsondev/cloakscan) is the tool I built for it. Its PowerShell-aware Portfolio-code mode is why these scripts are still readable instead of full of placeholders.
 
 If you are reviewing this quickly, open these in order:
 
