@@ -1,3 +1,4 @@
+# Delegate-only prerequisite check; this does not inspect the mailbox's migration blockers.
 param(
     [string]$SharedMailboxAccessCsv = (Join-Path $PSScriptRoot "..\examples\shared-mailbox-access.csv"),
     [string]$UserMigrationStateCsv = (Join-Path $PSScriptRoot "..\examples\user-migration-state.csv"),
@@ -47,15 +48,15 @@ $permissionDetail = foreach ($row in $sharedAccess) {
         DelegatedUserMigrationState = if ($foundUser) { $user.MigrationState } else { "Missing" }
         DelegatedUserMailboxLocation = if ($foundUser) { $user.MailboxLocation } else { "Missing" }
         DelegatedUserLicenseStatus = if ($foundUser) { $user.LicenseStatus } else { "Missing" }
-        ReadyForSharedMailboxMigration = [string]::IsNullOrWhiteSpace($blockReason)
-        BlockReason = $blockReason
+        DelegatePrerequisitesMet = [string]::IsNullOrWhiteSpace($blockReason)
+        DelegateBlockReason = $blockReason
     }
 }
 
 $mailboxReadiness = foreach ($mailboxGroup in ($permissionDetail | Group-Object MailboxName)) {
     $rows = @($mailboxGroup.Group)
-    $blockedRows = @($rows | Where-Object { $_.ReadyForSharedMailboxMigration -ne $true })
-    $ready = $blockedRows.Count -eq 0
+    $blockedRows = @($rows | Where-Object { $_.DelegatePrerequisitesMet -ne $true })
+    $delegateChecksPassed = $blockedRows.Count -eq 0
 
     [pscustomobject]@{
         MailboxName = $mailboxGroup.Name
@@ -64,18 +65,18 @@ $mailboxReadiness = foreach ($mailboxGroup in ($permissionDetail | Group-Object 
         DelegatedUsersChecked = $rows.Count
         MigratedDelegates = @($rows | Where-Object { $_.DelegatedUserMigrationState -eq "O365" }).Count
         BlockedDelegates = $blockedRows.Count
-        ReadinessStatus = if ($ready) { "Ready" } else { "Blocked" }
-        BlockReasons = if ($ready) { "" } else { (($blockedRows.BlockReason | Sort-Object -Unique) -join "; ") }
-        MigrationPlanAction = if ($ready) {
-            "Include shared mailbox in next migration batch"
+        DelegateReadinessStatus = if ($delegateChecksPassed) { "Passed" } else { "Blocked" }
+        DelegateBlockReasons = if ($delegateChecksPassed) { "" } else { (($blockedRows.DelegateBlockReason | Sort-Object -Unique) -join "; ") }
+        NextReviewAction = if ($delegateChecksPassed) {
+            "Delegate checks passed; continue mailbox readiness review"
         }
         else {
-            "Hold shared mailbox until every delegated user is migrated and licensed"
+            "Resolve delegate blockers before continuing mailbox readiness review"
         }
     }
 }
 
 $permissionDetail | Export-Csv -LiteralPath (Join-Path $OutputDirectory "shared-mailbox-permission-detail.csv") -NoTypeInformation
-$mailboxReadiness | Export-Csv -LiteralPath (Join-Path $OutputDirectory "shared-mailbox-migration-readiness.csv") -NoTypeInformation
+$mailboxReadiness | Export-Csv -LiteralPath (Join-Path $OutputDirectory "shared-mailbox-delegate-readiness.csv") -NoTypeInformation
 
-Write-Output "Shared mailbox migration readiness written to $OutputDirectory"
+Write-Output "Shared mailbox delegate readiness written to $OutputDirectory"

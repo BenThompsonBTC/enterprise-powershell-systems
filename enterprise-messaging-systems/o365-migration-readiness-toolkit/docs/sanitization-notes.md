@@ -4,10 +4,10 @@ This demo is based on several Exchange/O365 migration support scripts, but it is
 
 ## What Was Kept
 
-- staged on-prem Exchange to O365 migration workflow
+- phased on-prem Exchange to O365 migration workflow
 - separate scripts for separate migration problems
 - user migration wave planning
-- shared mailbox readiness checks
+- shared mailbox delegate prerequisite checks
 - delegated user migration blockers
 - license-backed AD group readiness checks
 - duplicate license path review

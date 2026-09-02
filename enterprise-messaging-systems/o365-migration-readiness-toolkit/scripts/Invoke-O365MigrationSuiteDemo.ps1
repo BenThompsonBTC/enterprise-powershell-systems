@@ -47,7 +47,7 @@ powershell -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "New-MailboxIs
 
 $userWave = @(Import-Csv -LiteralPath (Join-Path $OutputDirectory "01-user-migration-wave\user-migration-wave-plan.csv"))
 $licenses = @(Import-Csv -LiteralPath (Join-Path $OutputDirectory "02-license-groups\user-license-group-plan.csv"))
-$sharedMailboxes = @(Import-Csv -LiteralPath (Join-Path $OutputDirectory "03-shared-mailboxes\shared-mailbox-migration-readiness.csv"))
+$sharedMailboxes = @(Import-Csv -LiteralPath (Join-Path $OutputDirectory "03-shared-mailboxes\shared-mailbox-delegate-readiness.csv"))
 $publicFolders = @(Import-Csv -LiteralPath (Join-Path $OutputDirectory "04-public-folders\public-folder-retirement-plan.csv"))
 $repairs = @(Import-Csv -LiteralPath (Join-Path $OutputDirectory "05-mailbox-repair\mailbox-issue-repair-plan.csv"))
 
@@ -55,8 +55,8 @@ $summaryRows = @(
     [pscustomobject]@{ Area = "UserMigration"; Status = "AlreadyMigrated"; Count = @($userWave | Where-Object { $_.MigrationWaveAction -eq "AlreadyMigrated" }).Count }
     [pscustomobject]@{ Area = "UserMigration"; Status = "NeedsNextWaveWork"; Count = @($userWave | Where-Object { $_.MigrationWaveAction -ne "AlreadyMigrated" }).Count }
     [pscustomobject]@{ Area = "Licensing"; Status = "DuplicateLicensePath"; Count = @($licenses | Where-Object { $_.LicenseReadinessStatus -eq "DuplicateLicensePath" }).Count }
-    [pscustomobject]@{ Area = "SharedMailboxes"; Status = "Ready"; Count = @($sharedMailboxes | Where-Object { $_.ReadinessStatus -eq "Ready" }).Count }
-    [pscustomobject]@{ Area = "SharedMailboxes"; Status = "Blocked"; Count = @($sharedMailboxes | Where-Object { $_.ReadinessStatus -eq "Blocked" }).Count }
+    [pscustomobject]@{ Area = "SharedMailboxes"; Status = "DelegateChecksPassed"; Count = @($sharedMailboxes | Where-Object { $_.DelegateReadinessStatus -eq "Passed" }).Count }
+    [pscustomobject]@{ Area = "SharedMailboxes"; Status = "DelegateChecksBlocked"; Count = @($sharedMailboxes | Where-Object { $_.DelegateReadinessStatus -eq "Blocked" }).Count }
     [pscustomobject]@{ Area = "PublicFolders"; Status = "CleanupOrConversionPlanned"; Count = @($publicFolders | Where-Object { $_.CleanupStatus -eq "Planned" }).Count }
     [pscustomobject]@{ Area = "MailboxIssues"; Status = "RepairPlanCreated"; Count = $repairs.Count }
 )

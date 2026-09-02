@@ -1,4 +1,4 @@
-"MailboxName","DelegatedUser","PermissionType","RequestedWave","BusinessOwner","DelegatedUserFound","DelegatedUserMigrationState","DelegatedUserMailboxLocation","DelegatedUserLicenseStatus","ReadyForSharedMailboxMigration","BlockReason"
+"MailboxName","DelegatedUser","PermissionType","RequestedWave","BusinessOwner","DelegatedUserFound","DelegatedUserMigrationState","DelegatedUserMailboxLocation","DelegatedUserLicenseStatus","DelegatePrerequisitesMet","DelegateBlockReason"
 "cardiology-scheduling","alex.chen@example.local","FullAccess","Wave-03","Clinic Operations","True","O365","Cloud","Ready","True",""
 "cardiology-scheduling","maria.patel@example.local","SendAs","Wave-03","Clinic Operations","True","O365","Cloud","Ready","True",""
 "clinic-referrals","jordan.lee@example.local","FullAccess","Wave-03","Ambulatory Access","True","O365","Cloud","Ready","True",""

@@ -1,0 +1,4 @@
+"MailboxName","RequestedWave","BusinessOwner","DelegatedUsersChecked","MigratedDelegates","BlockedDelegates","DelegateReadinessStatus","DelegateBlockReasons","NextReviewAction"
+"cardiology-scheduling","Wave-03","Clinic Operations","2","2","0","Passed","","Delegate checks passed; continue mailbox readiness review"
+"clinic-referrals","Wave-03","Ambulatory Access","2","1","1","Blocked","Delegated user is not migrated to O365 yet","Resolve delegate blockers before continuing mailbox readiness review"
+"legacy-records","Wave-04","Records Team","2","1","2","Blocked","Delegated user is migrated but licensing still needs review; Delegated user not found in migration export","Resolve delegate blockers before continuing mailbox readiness review"

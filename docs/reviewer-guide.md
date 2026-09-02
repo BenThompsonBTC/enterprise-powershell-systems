@@ -22,7 +22,7 @@ The repo is organized by the kind of operational problem being solved. Each proj
 | Password remediation | Monthly state tracking, staged reminders, account re-checks, duplicate-run protection, audit output, and archive behavior |
 | Workforce platform identity migration | 1000+ user source-data validation, create/re-enable planning, project OU reporting, mailbox/license planning, and review buckets |
 | Workstation migration | Hundreds of device replacements, old-device capture, new-device restore planning, master tracking, per-device evidence folders, and IT directory prep |
-| O365 migration support | Thousands of users, hundreds of shared mailboxes, license readiness, shared mailbox blockers, public folder cleanup, and mailbox repair planning |
+| O365 migration support | Thousands of users, hundreds of shared mailboxes, license readiness, shared mailbox delegate blockers, public folder cleanup, and mailbox repair planning |
 | Browser bookmark migration | User-impact-focused endpoint automation with backups, merge behavior, logs, and manual recovery |
 | Support and code review | Smaller support utilities plus sanitized review packets showing how I helped other teams improve scripts and testing habits |
 

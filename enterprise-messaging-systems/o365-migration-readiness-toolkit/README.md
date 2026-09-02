@@ -9,7 +9,7 @@ My scripts were separate for a reason. Each one solved a different problem that 
 - figure out which users were already migrated and which still needed work
 - add or check license-backed AD groups before users moved
 - find duplicate license paths so extra licensing could be cleaned up
-- check whether shared mailboxes were safe to migrate
+- check whether shared mailbox delegates met their migration prerequisites
 - remove or plan public folder permissions before folders were archived or converted
 - repair mailbox states such as soft-deleted or conflicting mailboxes
 - create CSV reports so the migration team did not have to manually check every account
@@ -24,25 +24,25 @@ The demo is split into separate scripts, because the real work was split that wa
 | --- | --- |
 | `Export-UserMigrationWavePlanDemo.ps1` | Figures out which users are already migrated, which users are ready for the next wave, and which users need data cleanup first |
 | `New-O365LicenseGroupPlanDemo.ps1` | Checks license-backed AD groups, plans missing group assignments, and flags duplicate license paths |
-| `Test-SharedMailboxMigrationReadinessDemo.ps1` | Checks shared mailbox permissions and blocks mailbox migration until every delegated user is ready |
+| `Test-SharedMailboxMigrationReadinessDemo.ps1` | Checks whether every shared mailbox delegate is present, enabled, migrated, and licensed before the mailbox moves to its remaining readiness checks |
 | `New-PublicFolderRetirementPlanDemo.ps1` | Plans public folder archive, conversion, owner review, and permission cleanup work |
 | `New-MailboxIssueRepairPlanDemo.ps1` | Builds repair plans for soft-deleted mailboxes, disabled accounts with mailbox state, and duplicate license issues |
 | `Invoke-O365MigrationSuiteDemo.ps1` | Runs the separate scripts together and writes a suite-level summary |
 
-The main idea is still simple: check the data first, write clear reports, and avoid moving mailboxes or changing licenses when the source data says something is not ready.
+The main idea is still simple: check the data first, write clear reports, and avoid moving mailboxes or changing licenses when the source data shows an unresolved prerequisite.
 
 ## The Problem This Solved
 
-During a staged email migration, not everyone moves to the cloud platform at the same time. That creates a lot of awkward edge cases.
+During a phased hybrid migration, not everyone moves to the cloud platform at the same time. That creates a lot of awkward edge cases.
 
-One example: a shared mailbox might look ready until you check every user who has access to it. If even one delegated user is still on-prem, migrating the shared mailbox too early can break access and create support tickets.
+One example: a shared mailbox might look ready until you check every user who has access to it. An unresolved delegate can create an access problem after the move. This check catches that dependency, but it does not replace the mailbox's other migration-readiness checks.
 
 The same kind of thing happened with user migrations, licensing, public folders, and mailbox repair work. Some users needed the right license-backed directory group before they could fully use O365. Some accounts picked up duplicate license paths. Some public folders had to be archived, while active ones had to be converted or reviewed. Soft-deleted mailbox issues also showed up and needed a repeatable repair path.
 
 The scripts helped turn a long manual project into separate repeatable checks:
 
 ```text
-user exports -> migration wave plan -> license group plan -> shared mailbox readiness -> public folder cleanup -> mailbox repair plan
+user exports -> migration wave plan -> license group plan -> shared mailbox delegate check -> public folder cleanup -> mailbox repair plan
 ```
 
 ## What It Handles
@@ -63,7 +63,9 @@ Licensing was tied to AD groups. The license script checks whether the user has 
 
 ### Shared Mailbox Migration
 
-Shared mailboxes were a separate problem. A shared mailbox could only safely move once every delegated user was already migrated and licensed. The shared mailbox script checks all mailbox delegates and writes a ready or blocked report with the exact blocker.
+Shared mailboxes were a separate problem. Before one moved, its delegates needed to be checked against the migration state. The shared mailbox script verifies that each delegate is present, enabled, migrated, and licensed, then writes a passed or blocked report with the exact blocker. Passing this check clears one prerequisite; it does not prove the mailbox itself has no other migration blockers.
+
+The demo uses a conservative rule across permission types. Some [cross-premises permissions are supported in a configured hybrid environment](https://learn.microsoft.com/en-us/exchange/permissions), but this check does not evaluate those configurations or the mailbox itself. Its `DelegateReadinessStatus` is `Passed` or `Blocked`, and a pass points to the remaining mailbox-readiness review. The script name stays unchanged so existing links and run commands keep working.
 
 ### Public Folder Retirement
 
@@ -97,7 +99,7 @@ The suite writes separate folders under `output\`:
 - `01-user-migration-wave\migration-data-gap-report.csv`
 - `02-license-groups\user-license-group-plan.csv`
 - `02-license-groups\duplicate-license-review.csv`
-- `03-shared-mailboxes\shared-mailbox-migration-readiness.csv`
+- `03-shared-mailboxes\shared-mailbox-delegate-readiness.csv`
 - `03-shared-mailboxes\shared-mailbox-permission-detail.csv`
 - `04-public-folders\public-folder-retirement-plan.csv`
 - `05-mailbox-repair\mailbox-issue-repair-plan.csv`
@@ -111,9 +113,9 @@ Generated examples are included under `examples\sample-output\` so the project c
 ## What This Shows
 
 - PowerShell automation for Exchange/O365-style migrations
-- staged user migration planning
+- phased user migration planning
 - CSV-driven reporting
-- shared mailbox permission and delegate review
+- shared mailbox permission and delegate prerequisite review
 - license-backed AD group validation
 - duplicate license cleanup
 - public folder archive/conversion/permission cleanup planning
@@ -128,7 +130,7 @@ This toolkit is probably the best example here of one big project being broken i
 
 The real work was not just "move mailboxes." It was figuring out who was ready, who was blocked, which shared mailboxes depended on users who had not moved yet, where license groups were missing or duplicated, what to do with public folders, and how to handle mailbox issues that kept coming back.
 
-I built separate scripts because the problems were separate. That made the output easier to trust, easier to explain, and easier for the project team to use during a long staged migration.
+I built separate scripts because the problems were separate. That made the output easier to trust, easier to explain, and easier for the project team to use during a long hybrid migration performed in waves.
 
 ## Public Safety
 
